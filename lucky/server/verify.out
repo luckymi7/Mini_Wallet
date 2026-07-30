@@ -1,0 +1,28 @@
+===== 1. REGISTER (creates unique wallet) =====
+Carol token: eyJhbGciOiJI...  Dave token: eyJhbGciOiJI...
+===== 1. LOGIN + GET /me =====
+{"user":{"id":6,"name":"Carol","email":"carol_1785404926@test.com","created_at":"2026-07-30 09:48:46"}}
+===== 2. BALANCE (empty wallet) =====
+{"balance":0,"currency":"USD","dailySpent":0,"dailyLimit":10000}
+===== 3 + F1. DEPOSIT 1000 EUR into USD wallet (multi-currency convert) =====
+{"balance":1086.96,"currency":"USD","credited":1086.96}
+===== 3. WITHDRAW 200 USD =====
+{"balance":886.96,"currency":"USD","debited":200}
+===== 3. TRANSFER 100 USD to Dave (EUR wallet) =====
+{"balance":786.96,"currency":"USD","debited":100,"to":"dave_1785404926@test.com"}
+Dave balance after receiving:
+{"balance":92,"currency":"EUR","dailySpent":0,"dailyLimit":10000}
+===== 4. TRANSACTION HISTORY (Carol) =====
+{"transactions":[{"id":17,"wallet_id":6,"type":"debit","category":"transfer_out","amount":100,"currency":"USD","original_amount":100,"original_currency":"USD","counterparty_id":7,"description":"Transfer to dave_1785404926@test.com","created_at":"2026-07-30 09:48:47"},{"id":16,"wallet_id":6,"type":"debit","category":"withdrawal","amount":200,"currency":"USD","original_amount":200,"original_currency":"USD","counterparty_id":null,"description":"Withdrawal","created_at":"2026-07-30 09:48:47"},{"id":15,"wallet_id":6,"type":"credit","category":"deposit","amount":1086.96,"currency":"USD","original_amount":1000,"original_currency":"EUR","counterparty_id":null,"description":"Deposit","created_at":"2026-07-30 09:48:47"}]}
+===== F2. FRAUD: daily limit (0,000) — deposit big, then over-withdraw =====
+Withdraw 11000 (should be BLOCKED by daily limit):
+{"error":"Daily transaction limit of 10000 exceeded (already 300 today).","flagged":false}
+===== F2. FRAUD: suspicious velocity (many high-value debits fast) =====
+high-value withdraw #1: {"balance":7500,"currency":"USD","debited":1500}
+high-value withdraw #2: {"balance":6000,"currency":"USD","debited":1500}
+high-value withdraw #3: {"balance":4500,"currency":"USD","debited":1500}
+high-value withdraw #4: {"balance":3000,"currency":"USD","debited":1500}
+===== F3. RATE LIMITING (fire 65 requests, expect some 429) =====
+200 responses: 42
+429 responses: 23
+===== DONE =====
