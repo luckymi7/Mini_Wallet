@@ -34,6 +34,22 @@ export default function Dashboard({ user, onLogout }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  function Message({msg}) {
+    if (!msg) return null;
+    return <div className={`alert ${msg.type}`}>{msg.text}</div>;
+  }
+
+
+  function formatlist(utcSrirng) {
+    if (!utcSrirng) return '';
+    const date = new Date(utcSrirng.replace(' ', 'T') + 'Z');
+    if (isNaN(date.getTime())) return utcSrirng;
+    return date.toLocaleString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      dateStyle: 'medium',
+      timeStyle: 'medium',
+    });
+  }
   function flash(type, text) {
     setMsg({ type, text });
     setTimeout(() => setMsg(null), 4000);
@@ -163,7 +179,7 @@ export default function Dashboard({ user, onLogout }) {
                   <td className="muted">
                     {t.original_amount != null ? `${t.original_amount} ${t.original_currency}` : '—'}
                   </td>
-                  <td className="muted">{t.created_at}</td>
+                  <td className="muted">{formatlist(t.created_at)}</td>
                 </tr>
               ))}
             </tbody>
